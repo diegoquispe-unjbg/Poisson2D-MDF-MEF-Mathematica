@@ -29,7 +29,7 @@ Para la experimentación numérica se fija la razón adimensional $q_0 = \dot{q}
 
 ---
 
-## Resumen de Resultados (Malla más fina: $40 \times 40$, $h = 0.0256$)
+## Resumen de resultados (Malla más fina: $40 \times 40$, $h = 0.0256$)
 
 * **Temperatura máxima en el centro $(0.5, 0.5)$:** $T_{\text{Exacta}} \approx 0.073671$
 
