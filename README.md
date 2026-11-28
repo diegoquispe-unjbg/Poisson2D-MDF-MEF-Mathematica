@@ -1,12 +1,12 @@
 # Poisson2D-MDF-MEF-Mathematica
 Solución analítica (Fourier) y análisis comparativo MDF vs. MEF de la ecuación de Poisson 2D en Wolfram Mathematica.
-# Conducción de Calor 2D con Fuente Interna (Ecuación de Poisson 2D): Solución Analítica, MDF y MEF en Wolfram Mathematica
+# Conducción de calor 2D con fuente interna (Ecuación de Poisson 2D): Solución analítica, MDF y MEF en Wolfram Mathematica
 
 Repositorio del trabajo académico de la asignatura **Análisis Numérico II** — Escuela Profesional de Matemática, Facultad de Ciencias, Universidad Nacional Jorge Basadre Grohmann (UNJBG), Tacna, Perú.
 
 ---
 
-## Descripción del Problema
+## Descripción del problema
 
 Se modela la conducción estacionaria de calor en una placa cuadrada homogénea e isotrópica $\Omega = (0,1) \times (0,1)$ con conductividad térmica constante $k > 0$, generación interna uniforme de calor $\dot{q} > 0$ y temperatura fija en cero en toda su frontera:
 
@@ -20,12 +20,12 @@ Para la experimentación numérica se fija la razón adimensional $q_0 = \dot{q}
 
 ---
 
-## Métodos Implementados
+## Métodos implementados
 
-1. **Solución Analítica (Referencia Exacta):** Expansión en autofunciones del operador laplaciano mediante la serie doble de Fourier de senos sobre índices impares (truncada en 50 términos impares para precisión de máquina) y verificación con `NDSolveValue`:
+1. **Solución analítica (Referencia exacta):** Expansión en autofunciones del operador laplaciano mediante la serie doble de Fourier de senos sobre índices impares (truncada en 50 términos impares para precisión de máquina) y verificación con `NDSolveValue`:
    $$T(x,y) = \frac{16}{\pi^4} \sum_{p=1}^{\infty} \sum_{q=1}^{\infty} \frac{\sin\bigl((2p-1)\pi x\bigr)\sin\bigl((2q-1)\pi y\bigr)}{(2p-1)(2q-1)\left[(2p-1)^2 + (2q-1)^2\right]}$$
 2. **Método de Diferencias Finitas (MDF):** Esquema centrado de 5 puntos ($Au = b$, con término fuente $h^2 q_0$) implementado mediante ensamblaje disperso (`SparseArray`) y resolución directa (`LinearSolve`) en mallas $5\times 5$, $10\times 10$, $20\times 20$ y $40\times 40$.
-3. **Método de Elementos Finitos (MEF):** Discretización sobre mallas triangulares lineales (`TriangleElement`, orden 1) utilizando el paquete `NDSolve`FEM`` (`ToElementMesh` + `NDSolveValue`).
+3. **Método de elementos finitos (MEF):** Discretización sobre mallas triangulares lineales (`TriangleElement`, orden 1) utilizando el paquete `NDSolve`FEM`` (`ToElementMesh` + `NDSolveValue`).
 
 ---
 
@@ -33,7 +33,7 @@ Para la experimentación numérica se fija la razón adimensional $q_0 = \dot{q}
 
 * **Temperatura máxima en el centro $(0.5, 0.5)$:** $T_{\text{Exacta}} \approx 0.073671$
 
-| Método | Error Máximo ($E_\infty$) | Error Cuadrático ($E_2$) | Orden Experimental ($p$) |
+| Método | Error máximo ($E_\infty$) | Error cuadrático ($E_2$) | Orden experimental ($p$) |
 | :--- | :---: | :---: | :---: |
 | **MDF (5 puntos)** | $3.82 \times 10^{-5}$ | $2.28 \times 10^{-5}$ | $1.99$ |
 | **MEF (Triángulos P1)** | $2.69 \times 10^{-5}$ | $5.87 \times 10^{-6}$ | $2.40$ |
@@ -42,7 +42,7 @@ Ambos métodos verifican la convergencia cuadrática $\mathcal{O}(h^2)$ al refin
 
 ---
 
-## Estructura del Repositorio
+## Estructura del repositorio
 
 ```text
 ├── Poisson2D_MDF_MEF.nb          # Cuaderno completo y comentado en Wolfram Mathematica
