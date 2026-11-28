@@ -1,0 +1,1670 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[     64572,       1662]
+NotebookOptionsPosition[     64142,       1645]
+NotebookOutlinePosition[     64611,       1664]
+CellTagsIndexPosition[     64568,       1661]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", 
+   StyleBox[
+    RowBox[{"MODELADO", " ", "FISICO", " ", "MATEMATICO"}],
+    FontColor->RGBColor[0.95, 0.43, 0.96]], "*)"}], "\[IndentingNewLine]", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"ClearAll", "[", "\"\<Global`*\>\"", "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Needs", "[", "\"\<NDSolve`FEM`\>\"", "]"}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "1.", " ", "DEFINICI\[CapitalOAcute]N", " ", "DEL", " ", "PROBLEMA", " ", 
+     "Y", " ", "SOLUCI\[CapitalOAcute]N", " ", "ANAL\[CapitalIAcute]TICA", " ", 
+     RowBox[{"(", 
+      RowBox[{"POISSON", " ", "2", "D"}], ")"}]}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"q0", "=", "1.0"}], ";"}], " ", 
+   RowBox[{"(*", 
+    RowBox[{"Raz\[OAcute]n", " ", "adimensional", " ", 
+     RowBox[{"q_punto", "/", "k"}]}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"pde", "=", 
+     RowBox[{
+      RowBox[{"Laplacian", "[", 
+       RowBox[{
+        RowBox[{"T", "[", 
+         RowBox[{"x", ",", "y"}], "]"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"x", ",", "y"}], "}"}]}], "]"}], "==", 
+      RowBox[{"-", "q0"}]}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"bcs", "=", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"T", "[", 
+         RowBox[{"0", ",", "y"}], "]"}], "==", "0"}], ",", 
+       RowBox[{
+        RowBox[{"T", "[", 
+         RowBox[{"1", ",", "y"}], "]"}], "==", "0"}], ",", 
+       RowBox[{
+        RowBox[{"T", "[", 
+         RowBox[{"x", ",", "0"}], "]"}], "==", "0"}], ",", 
+       RowBox[{
+        RowBox[{"T", "[", 
+         RowBox[{"x", ",", "1"}], "]"}], "==", "0"}]}], "}"}]}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"Intento", " ", "simb\[OAcute]lico", " ", "r\[AAcute]pido"}], "+", 
+     RowBox[{
+     "Despliegue", " ", "de", " ", "la", " ", "serie", " ", "doble", " ", 
+      "de", " ", "Fourier"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"solSimb", "=", 
+     RowBox[{"TimeConstrained", "[", 
+      RowBox[{
+       RowBox[{"Quiet", "[", 
+        RowBox[{"DSolveValue", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"pde", ",", "bcs"}], "}"}], ",", 
+          RowBox[{"T", "[", 
+           RowBox[{"x", ",", "y"}], "]"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"x", ",", "y"}], "}"}]}], "]"}], "]"}], ",", "4", ",", 
+       "$Failed"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Style", "[", 
+      RowBox[{"\"\<1. SOLUCI\[CapitalOAcute]N ANAL\[CapitalIAcute]TICA EXACTA \
+Y REFERENCIA NDSOLVE\>\"", ",", "Bold", ",", "14", ",", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"If", "[", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"solSimb", "===", "$Failed"}], "||", 
+       RowBox[{
+        RowBox[{"Head", "[", "solSimb", "]"}], "===", "DSolveValue"}]}], ",", 
+      
+      RowBox[{
+       RowBox[{"Print", "[", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Expresi\[OAcute]n anal\[IAcute]tica Exacta (Serie doble \
+de Fourier de Senos - Haberman Sec. 7.6):\>\"", ",", "Bold"}], "]"}], "]"}], ";",
+        "\[IndentingNewLine]", 
+       RowBox[{"exprSerie", "=", 
+        RowBox[{"HoldForm", "[", 
+         RowBox[{
+          RowBox[{"T", "[", 
+           RowBox[{"x", ",", "y"}], "]"}], "==", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{"16", " ", 
+              RowBox[{"Subscript", "[", 
+               RowBox[{"q", ",", "0"}], "]"}]}], ")"}], "/", 
+            RowBox[{"\[Pi]", "^", "4"}]}], "*", 
+           RowBox[{"Sum", "[", 
+            RowBox[{
+             RowBox[{"Sum", "[", 
+              RowBox[{
+               RowBox[{
+                RowBox[{"(", 
+                 RowBox[{
+                  RowBox[{"Sin", "[", 
+                   RowBox[{"m", " ", "\[Pi]", " ", "x"}], "]"}], " ", 
+                  RowBox[{"Sin", "[", 
+                   RowBox[{"n", " ", "\[Pi]", " ", "y"}], "]"}]}], ")"}], "/", 
+                RowBox[{"(", 
+                 RowBox[{"m", " ", "n", " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"m", "^", "2"}], "+", 
+                    RowBox[{"n", "^", "2"}]}], ")"}]}], ")"}]}], ",", 
+               RowBox[{"{", 
+                RowBox[{"n", ",", "1", ",", "\[Infinity]", ",", "2"}], 
+                "}"}]}], "]"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"m", ",", "1", ",", "\[Infinity]", ",", "2"}], "}"}]}], 
+            "]"}]}]}], "]"}]}], ";", "\[IndentingNewLine]", 
+       RowBox[{"Print", "[", 
+        RowBox[{"TraditionalForm", "[", "exprSerie", "]"}], "]"}], ";"}], ",", 
+      RowBox[{
+       RowBox[{"Print", "[", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Soluci\[OAcute]n Simb\[OAcute]lica hallada por \
+DSolveValue:\>\"", ",", "Bold"}], "]"}], "]"}], ";", "\[IndentingNewLine]", 
+       RowBox[{"Print", "[", 
+        RowBox[{"TraditionalForm", "[", 
+         RowBox[{
+          RowBox[{"T", "[", 
+           RowBox[{"x", ",", "y"}], "]"}], "==", 
+          RowBox[{"FullSimplify", "[", "solSimb", "]"}]}], "]"}], "]"}], 
+       ";"}]}], "]"}], ";"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Evaluador", " ", "matricial", " ", "ultrarr\[AAcute]pido", " ", "de", " ",
+      "la", " ", "Serie", " ", "Doble", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"50", " ", "t\[EAcute]rminos", " ", 
+        RowBox[{"impares", ":", "m"}]}], ",", 
+       RowBox[{"n", "=", "1"}], ",", "3", ",", "...", ",", "99"}], ")"}]}], 
+    "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"oddIdx", "=", 
+     RowBox[{"Range", "[", 
+      RowBox[{"1", ",", "99", ",", "2"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"coefMat", "=", 
+     RowBox[{"N", "[", 
+      RowBox[{"Table", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"16.0", "*", "q0"}], ")"}], "/", 
+         RowBox[{"(", 
+          RowBox[{
+           RowBox[{"Pi", "^", "4"}], "*", "m", "*", "n", "*", 
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"m", "^", "2"}], "+", 
+             RowBox[{"n", "^", "2"}]}], ")"}]}], ")"}]}], ",", 
+        RowBox[{"{", 
+         RowBox[{"m", ",", "oddIdx"}], "}"}], ",", 
+        RowBox[{"{", 
+         RowBox[{"n", ",", "oddIdx"}], "}"}]}], "]"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"TExacta", "[", 
+      RowBox[{
+       RowBox[{"xVal_", "?", "NumericQ"}], ",", 
+       RowBox[{"yVal_", "?", "NumericQ"}]}], "]"}], ":=", 
+     RowBox[{
+      RowBox[{"Sin", "[", 
+       RowBox[{"oddIdx", "*", "Pi", "*", "xVal"}], "]"}], ".", "coefMat", ".", 
+      RowBox[{"Sin", "[", 
+       RowBox[{"oddIdx", "*", "Pi", "*", "yVal"}], "]"}]}]}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Soluci\[OAcute]n", " ", "de", " ", "Referencia", " ", "de", " ", "Alta", 
+     " ", "Precisi\[OAcute]n", " ", "con", " ", "NDSolveValue"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"solND", "=", 
+     RowBox[{"NDSolveValue", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"pde", ",", "bcs"}], "}"}], ",", "T", ",", 
+       RowBox[{"{", 
+        RowBox[{"x", ",", "0", ",", "1"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"y", ",", "0", ",", "1"}], "}"}], ",", 
+       RowBox[{"Method", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<FiniteElement\>\"", ",", 
+          RowBox[{"\"\<MeshOptions\>\"", "->", 
+           RowBox[{"{", 
+            RowBox[{"\"\<MaxCellMeasure\>\"", "->", "0.0002"}], "}"}]}], ",", 
+          
+          RowBox[{"\"\<IntegrationOrder\>\"", "->", "5"}]}], "}"}]}]}], 
+      "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"2.", " ", "ALGORITMO", " ", "MDF", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{
+       "ESQUEMA", " ", "DE", " ", "5", " ", "PUNTOS", " ", "CON", " ", 
+        "SPARSEARRAY"}], "+", "LINEARSOLVE"}], ")"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"ResolverMDF", "[", "nNodos_", "]"}], ":=", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+        "m", ",", "h", ",", "nInt", ",", "dim", ",", "grid", ",", "reglas", ",",
+          "matA", ",", "vecB", ",", "solVec", ",", "Tmat", ",", "TExMat", ",",
+          "diff", ",", "eInf", ",", "e2", ",", "kRow"}], "}"}], ",", 
+       RowBox[{
+        RowBox[{"m", "=", 
+         RowBox[{"nNodos", "-", "1"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"h", "=", 
+         RowBox[{"1.0", "/", "m"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"nInt", "=", 
+         RowBox[{"m", "-", "1"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"dim", "=", 
+         RowBox[{"nInt", "^", "2"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"grid", "=", 
+         RowBox[{
+          RowBox[{"Range", "[", 
+           RowBox[{"0", ",", "m"}], "]"}], "*", "h"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{
+          RowBox[{"Ensamblaje", " ", "disperso", " ", "de", " ", 
+           RowBox[{"A", ":", 
+            RowBox[{
+             RowBox[{"4", "*", "T_", 
+              RowBox[{"{", 
+               RowBox[{"i", ",", "j"}], "}"}]}], "-", "vecinos"}]}]}], "=", 
+          RowBox[{
+           RowBox[{"h", "^", "2"}], "*", "q0"}]}], "*)"}], 
+        RowBox[{"reglas", "=", 
+         RowBox[{"Flatten", "[", 
+          RowBox[{
+           RowBox[{"Table", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"kRow", "=", 
+               RowBox[{"i", "+", 
+                RowBox[{
+                 RowBox[{"(", 
+                  RowBox[{"j", "-", "1"}], ")"}], "*", "nInt"}]}]}], ";", 
+              "\[IndentingNewLine]", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"kRow", ",", "kRow"}], "}"}], "->", "4.0"}], ",", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"i", ">", "1"}], ",", 
+                  RowBox[{
+                   RowBox[{"{", 
+                    RowBox[{"kRow", ",", 
+                    RowBox[{"kRow", "-", "1"}]}], "}"}], "->", 
+                   RowBox[{"-", "1.0"}]}], ",", "Nothing"}], "]"}], ",", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"i", "<", "nInt"}], ",", 
+                  RowBox[{
+                   RowBox[{"{", 
+                    RowBox[{"kRow", ",", 
+                    RowBox[{"kRow", "+", "1"}]}], "}"}], "->", 
+                   RowBox[{"-", "1.0"}]}], ",", "Nothing"}], "]"}], ",", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"j", ">", "1"}], ",", 
+                  RowBox[{
+                   RowBox[{"{", 
+                    RowBox[{"kRow", ",", 
+                    RowBox[{"kRow", "-", "nInt"}]}], "}"}], "->", 
+                   RowBox[{"-", "1.0"}]}], ",", "Nothing"}], "]"}], ",", 
+                RowBox[{"If", "[", 
+                 RowBox[{
+                  RowBox[{"j", "<", "nInt"}], ",", 
+                  RowBox[{
+                   RowBox[{"{", 
+                    RowBox[{"kRow", ",", 
+                    RowBox[{"kRow", "+", "nInt"}]}], "}"}], "->", 
+                   RowBox[{"-", "1.0"}]}], ",", "Nothing"}], "]"}]}], "}"}]}],
+              ",", 
+             RowBox[{"{", 
+              RowBox[{"i", ",", "1", ",", "nInt"}], "}"}], ",", 
+             RowBox[{"{", 
+              RowBox[{"j", ",", "1", ",", "nInt"}], "}"}]}], "]"}], ",", 
+           "2"}], "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"matA", "=", 
+         RowBox[{"SparseArray", "[", 
+          RowBox[{"reglas", ",", 
+           RowBox[{"{", 
+            RowBox[{"dim", ",", "dim"}], "}"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"vecB", "=", 
+         RowBox[{"ConstantArray", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"h", "^", "2"}], "*", "q0"}], ",", "dim"}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"solVec", "=", 
+         RowBox[{"LinearSolve", "[", 
+          RowBox[{"matA", ",", "vecB"}], "]"}]}], ";", "\[IndentingNewLine]", 
+        
+        RowBox[{"(*", 
+         RowBox[{
+         "Reconstrucci\[OAcute]n", " ", "de", " ", "la", " ", "malla", " ", 
+          "completa"}], "*)"}], 
+        RowBox[{"Tmat", "=", 
+         RowBox[{"ConstantArray", "[", 
+          RowBox[{"0.0", ",", 
+           RowBox[{"{", 
+            RowBox[{"nNodos", ",", "nNodos"}], "}"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"Do", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Tmat", "[", 
+            RowBox[{"[", 
+             RowBox[{
+              RowBox[{"j", "+", "1"}], ",", 
+              RowBox[{"i", "+", "1"}]}], "]"}], "]"}], "=", 
+           RowBox[{"solVec", "[", 
+            RowBox[{"[", 
+             RowBox[{"i", "+", 
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"j", "-", "1"}], ")"}], "*", "nInt"}]}], "]"}], 
+            "]"}]}], ",", 
+          RowBox[{"{", 
+           RowBox[{"i", ",", "1", ",", "nInt"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"j", ",", "1", ",", "nInt"}], "}"}]}], "]"}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{
+         "C\[AAcute]lculo", " ", "de", " ", "errores", " ", "E_inf", " ", "y",
+           " ", "E_", "2", " ", "en", " ", "nodos", " ", "interiores"}], 
+         "*)"}], 
+        RowBox[{"TExMat", "=", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"TExacta", "[", 
+            RowBox[{
+             RowBox[{"grid", "[", 
+              RowBox[{"[", 
+               RowBox[{"i", "+", "1"}], "]"}], "]"}], ",", 
+             RowBox[{"grid", "[", 
+              RowBox[{"[", 
+               RowBox[{"j", "+", "1"}], "]"}], "]"}]}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"j", ",", "1", ",", "nInt"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"i", ",", "1", ",", "nInt"}], "}"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"diff", "=", 
+         RowBox[{
+          RowBox[{"Tmat", "[", 
+           RowBox[{"[", 
+            RowBox[{
+             RowBox[{"2", ";;", 
+              RowBox[{"-", "2"}]}], ",", 
+             RowBox[{"2", ";;", 
+              RowBox[{"-", "2"}]}]}], "]"}], "]"}], "-", "TExMat"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"eInf", "=", 
+         RowBox[{"Max", "[", 
+          RowBox[{"Abs", "[", "diff", "]"}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"e2", "=", 
+         RowBox[{"Sqrt", "[", 
+          RowBox[{
+           RowBox[{"h", "^", "2"}], "*", 
+           RowBox[{"Total", "[", 
+            RowBox[{
+             RowBox[{"diff", "^", "2"}], ",", "2"}], "]"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"<|", 
+         RowBox[{
+          RowBox[{"\"\<N\>\"", "->", "nNodos"}], ",", 
+          RowBox[{"\"\<h\>\"", "->", "h"}], ",", 
+          RowBox[{"\"\<nInt\>\"", "->", "dim"}], ",", 
+          RowBox[{"\"\<grid\>\"", "->", "grid"}], ",", 
+          RowBox[{"\"\<Tmat\>\"", "->", "Tmat"}], ",", 
+          RowBox[{"\"\<EInf\>\"", "->", "eInf"}], ",", 
+          RowBox[{"\"\<E2\>\"", "->", "e2"}]}], "|>"}]}]}], "]"}]}], ";"}], 
+   "\n", 
+   RowBox[{"(*", 
+    RowBox[{"3.", " ", "ALGORITMO", " ", "MEF", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "ELEMENTOS", " ", "FINITOS", " ", "TRIANGULARES", " ", "CON", " ", 
+       "NDSOLVE`FEM`"}], ")"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"ResolverMEF", "[", "nNodos_", "]"}], ":=", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+        "h", ",", "dom", ",", "mesh", ",", "bcFEM", ",", "solFEM", ",", 
+         "coords", ",", "valsNum", ",", "valsEx", ",", "diff", ",", "eInf", ",",
+          "e2", ",", "areaProm"}], "}"}], ",", 
+       RowBox[{
+        RowBox[{"h", "=", 
+         RowBox[{"1.0", "/", 
+          RowBox[{"(", 
+           RowBox[{"nNodos", "-", "1"}], ")"}]}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"dom", "=", 
+         RowBox[{"Rectangle", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"0", ",", "0"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"1", ",", "1"}], "}"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{
+         "Malla", " ", "triangular", " ", "de", " ", "orden", " ", "1", " ", 
+          RowBox[{"(", "lineal", ")"}], " ", "con", " ", "tama\[NTilde]o", " ",
+           "de", " ", "celda", " ", "equivalente", " ", "a", " ", "h"}], 
+         "*)"}], 
+        RowBox[{"mesh", "=", 
+         RowBox[{"ToElementMesh", "[", 
+          RowBox[{"dom", ",", 
+           RowBox[{"\"\<MeshElementType\>\"", "->", "TriangleElement"}], ",", 
+           
+           RowBox[{"\"\<MeshOrder\>\"", "->", "1"}], ",", 
+           RowBox[{"MaxCellMeasure", "->", 
+            RowBox[{"{", 
+             RowBox[{"\"\<Length\>\"", "->", "h"}], "}"}]}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"bcFEM", "=", 
+         RowBox[{"DirichletCondition", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"T", "[", 
+             RowBox[{"x", ",", "y"}], "]"}], "==", "0"}], ",", "True"}], 
+          "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"solFEM", "=", 
+         RowBox[{"NDSolveValue", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{"pde", ",", "bcFEM"}], "}"}], ",", "T", ",", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"x", ",", "y"}], "}"}], "\[Element]", "mesh"}]}], 
+          "]"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"(*", 
+         RowBox[{
+         "Evaluaci\[OAcute]n", " ", "de", " ", "errores", " ", "en", " ", 
+          "los", " ", "nodos", " ", "de", " ", "la", " ", "malla", " ", 
+          "triangular"}], "*)"}], 
+        RowBox[{"coords", "=", 
+         RowBox[{"mesh", "[", "\"\<Coordinates\>\"", "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"valsNum", "=", 
+         RowBox[{"solFEM", "@@@", "coords"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"valsEx", "=", 
+         RowBox[{"TExacta", "@@@", "coords"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"diff", "=", 
+         RowBox[{"valsNum", "-", "valsEx"}]}], ";", "\[IndentingNewLine]", 
+        RowBox[{"eInf", "=", 
+         RowBox[{"Max", "[", 
+          RowBox[{"Abs", "[", "diff", "]"}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"areaProm", "=", 
+         RowBox[{"1.0", "/", 
+          RowBox[{"Length", "[", "coords", "]"}]}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"e2", "=", 
+         RowBox[{"Sqrt", "[", 
+          RowBox[{"areaProm", "*", 
+           RowBox[{"Total", "[", 
+            RowBox[{"diff", "^", "2"}], "]"}]}], "]"}]}], ";", 
+        "\[IndentingNewLine]", 
+        RowBox[{"<|", 
+         RowBox[{
+          RowBox[{"\"\<N\>\"", "->", "nNodos"}], ",", 
+          RowBox[{"\"\<h\>\"", "->", "h"}], ",", 
+          RowBox[{"\"\<nNodosMEF\>\"", "->", 
+           RowBox[{"Length", "[", "coords", "]"}]}], ",", 
+          RowBox[{"\"\<mesh\>\"", "->", "mesh"}], ",", 
+          RowBox[{"\"\<sol\>\"", "->", "solFEM"}], ",", 
+          RowBox[{"\"\<EInf\>\"", "->", "eInf"}], ",", 
+          RowBox[{"\"\<E2\>\"", "->", "e2"}]}], "|>"}]}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+     "Ejecuci\[OAcute]n", " ", "progresiva", " ", "para", " ", "mallas", " ", 
+      "5", "x5"}], ",", 
+     RowBox[{"10", "x10"}], ",", 
+     RowBox[{"20", "x20", " ", "y", " ", "40", "x40"}]}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"mallasN", "=", 
+     RowBox[{"{", 
+      RowBox[{"5", ",", "10", ",", "20", ",", "40"}], "}"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"resMDF", "=", 
+     RowBox[{"AssociationMap", "[", 
+      RowBox[{"ResolverMDF", ",", "mallasN"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"resMEF", "=", 
+     RowBox[{"AssociationMap", "[", 
+      RowBox[{"ResolverMEF", ",", "mallasN"}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "4.", " ", "GR\[CapitalAAcute]FICAS", " ", "ESENCIALES", " ", "Y", " ", 
+     "VISUALIZACI\[CapitalOAcute]N", " ", "DE", " ", "MALLAS"}], "*)"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{"4.1", " ", "Perfiles", " ", "1", "D", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"Corte", " ", "transversal", " ", "en", " ", "y"}], "=", 
+       "0.5"}], ")"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Style", "[", 
+      RowBox[{"\"\<\\n2. PERFIL 1D EN CORTE TRANSVERSAL (y = 0.5)\>\"", ",", 
+       "Bold", ",", "14", ",", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ptsMDF5", "=", 
+     RowBox[{"Transpose", "[", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"resMDF", "[", "5", "]"}], "[", "\"\<grid\>\"", "]"}], ",", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"resMDF", "[", "5", "]"}], "[", "\"\<Tmat\>\"", "]"}], "[", 
+         
+         RowBox[{"[", "3", "]"}], "]"}]}], "}"}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ptsMDF20", "=", 
+     RowBox[{"Transpose", "[", 
+      RowBox[{"{", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"resMDF", "[", "20", "]"}], "[", "\"\<grid\>\"", "]"}], ",", 
+        
+        RowBox[{"Table", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"resMDF", "[", "20", "]"}], "[", "\"\<Tmat\>\"", "]"}], 
+             "[", 
+             RowBox[{"[", 
+              RowBox[{"10", ",", "i"}], "]"}], "]"}], "*", "0.5"}], "+", 
+           RowBox[{
+            RowBox[{
+             RowBox[{
+              RowBox[{"resMDF", "[", "20", "]"}], "[", "\"\<Tmat\>\"", "]"}], 
+             "[", 
+             RowBox[{"[", 
+              RowBox[{"11", ",", "i"}], "]"}], "]"}], "*", "0.5"}]}], ",", 
+          RowBox[{"{", 
+           RowBox[{"i", ",", "1", ",", "20"}], "}"}]}], "]"}]}], "}"}], 
+      "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"graf1D", "=", 
+     RowBox[{"Show", "[", 
+      RowBox[{
+       RowBox[{"Plot", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"TExacta", "[", 
+            RowBox[{"x", ",", "0.5"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMEF", "[", "5", "]"}], "[", "\"\<sol\>\"", "]"}], "[", 
+            RowBox[{"x", ",", "0.5"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMEF", "[", "20", "]"}], "[", "\"\<sol\>\"", "]"}], "[", 
+            RowBox[{"x", ",", "0.5"}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"x", ",", "0", ",", "1"}], "}"}], ",", 
+         RowBox[{"PlotStyle", "->", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"Black", ",", 
+              RowBox[{"Thickness", "[", "0.006", "]"}]}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"Darker", "[", "Green", "]"}], ",", "Dashed", ",", 
+              RowBox[{"Thickness", "[", "0.005", "]"}]}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"Blue", ",", "Dotted", ",", 
+              RowBox[{"Thickness", "[", "0.006", "]"}]}], "}"}]}], "}"}]}], ",", 
+         RowBox[{"PlotLegends", "->", 
+          RowBox[{"Placed", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             
+             RowBox[{"\"\<Exacta (Fourier)\>\"", ",", "\"\<MEF (h = 0.25)\>\"",
+               ",", "\"\<MEF (h = 0.0526)\>\""}], "}"}], ",", "Above"}], 
+           "]"}]}]}], "]"}], ",", 
+       RowBox[{"ListPlot", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"ptsMDF5", ",", "ptsMDF20"}], "}"}], ",", 
+         RowBox[{"PlotStyle", "->", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"Red", ",", 
+              RowBox[{"PointSize", "[", "0.018", "]"}]}], "}"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"Orange", ",", 
+              RowBox[{"PointSize", "[", "0.011", "]"}]}], "}"}]}], "}"}]}], ",", 
+         RowBox[{"PlotLegends", "->", 
+          RowBox[{"Placed", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"\"\<MDF (5x5)\>\"", ",", "\"\<MDF (20x20)\>\""}], "}"}],
+             ",", "Above"}], "]"}]}]}], "]"}], ",", 
+       RowBox[{"Frame", "->", "True"}], ",", 
+       RowBox[{"FrameLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<T(x, 0.5)\>\""}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Comparaci\[OAcute]n de perfiles 1D en y = 0.5 (Exacta \
+vs MDF vs MEF)\>\"", ",", "Bold", ",", "12"}], "]"}]}], ",", 
+       RowBox[{"GridLines", "->", "Automatic"}], ",", 
+       RowBox[{"ImageSize", "->", "Large"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "graf1D", "]"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "4.2", " ", "Superficie", " ", "3", "D", " ", "con", " ", "Mapa", " ", 
+     "de", " ", "Temperatura", " ", "y", " ", "Curvas", " ", "de", " ", 
+     "Nivel", " ", 
+     RowBox[{"(", "Isotermas", ")"}]}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Style", "[", 
+      RowBox[{"\"\<\\n3. SUPERFICIE 3D CON MAPA DE TEMPERATURA E \
+ISOTERMAS\>\"", ",", "Bold", ",", "14", ",", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"g3DExacta", "=", 
+     RowBox[{"Plot3D", "[", 
+      RowBox[{
+       RowBox[{"TExacta", "[", 
+        RowBox[{"x", ",", "y"}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"x", ",", "0", ",", "1"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"y", ",", "0", ",", "1"}], "}"}], ",", 
+       RowBox[{"ColorFunction", "->", "\"\<TemperatureMap\>\""}], ",", 
+       RowBox[{"Mesh", "->", "15"}], ",", 
+       RowBox[{"PlotRange", "->", "All"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<y\>\"", ",", "\"\<T(x,y)\>\""}], 
+         "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Superficie exacta 3D (Pico en (0.5, 0.5))\>\"", ",", 
+          "Bold"}], "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "350"}]}], "]"}]}], ";"}], 
+   "\[IndentingNewLine]", "\n", 
+   RowBox[{
+    RowBox[{"gContorno", "=", 
+     RowBox[{"ContourPlot", "[", 
+      RowBox[{
+       RowBox[{"TExacta", "[", 
+        RowBox[{"x", ",", "y"}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"x", ",", "0", ",", "1"}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"y", ",", "0", ",", "1"}], "}"}], ",", 
+       RowBox[{"ColorFunction", "->", "\"\<TemperatureMap\>\""}], ",", 
+       RowBox[{"Contours", "->", "14"}], ",", 
+       RowBox[{"PlotLegends", "->", "Automatic"}], ",", 
+       RowBox[{"FrameLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<y\>\""}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Curvas de nivel / Isotermas\>\"", ",", "Bold"}], 
+         "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "350"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Row", "[", 
+      RowBox[{"{", 
+       RowBox[{"g3DExacta", ",", 
+        RowBox[{"Spacer", "[", "20", "]"}], ",", "gContorno"}], "}"}], "]"}], 
+     "]"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"4.3", " ", "Visualizaci\[OAcute]n", " ", "de", " ", 
+     RowBox[{"Mallas", ":", 
+      RowBox[{
+      "Vista", " ", "Plana", " ", "2", "D", " ", "y", " ", "Proyectada", " ", 
+       "en", " ", "Superficie", " ", "3", "D"}]}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Style", "[", 
+      RowBox[{"\"\<\\n4. VISUALIZACI\[CapitalOAcute]N DE MALLAS: ESTRUCTURADA \
+(MDF) vs. TRIANGULAR (MEF)\>\"", ",", "Bold", ",", "14", ",", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], "]"}], ";"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{"Vista", " ", "plana", " ", "2", "D", " ", 
+     RowBox[{"(", 
+      RowBox[{
+      "usando", " ", "resoluci\[OAcute]n", " ", "10", "x10", " ", "para", " ",
+        "claridad", " ", "visual"}], ")"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"gMalla2DMDF", "=", 
+     RowBox[{"Graphics", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"GrayLevel", "[", "0.4", "]"}], ",", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"Line", "[", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"0", ",", "y"}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"1", ",", "y"}], "}"}]}], "}"}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"y", ",", 
+             RowBox[{
+              RowBox[{"resMDF", "[", "10", "]"}], "[", "\"\<grid\>\"", 
+              "]"}]}], "}"}]}], "]"}], ",", 
+         RowBox[{"Table", "[", 
+          RowBox[{
+           RowBox[{"Line", "[", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"x", ",", "0"}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"x", ",", "1"}], "}"}]}], "}"}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"x", ",", 
+             RowBox[{
+              RowBox[{"resMDF", "[", "10", "]"}], "[", "\"\<grid\>\"", 
+              "]"}]}], "}"}]}], "]"}], ",", "Red", ",", 
+         RowBox[{"PointSize", "[", "0.018", "]"}], ",", 
+         RowBox[{"Point", "[", 
+          RowBox[{"Flatten", "[", 
+           RowBox[{
+            RowBox[{"Table", "[", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"x", ",", "y"}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"x", ",", 
+                RowBox[{
+                 RowBox[{"resMDF", "[", "10", "]"}], "[", "\"\<grid\>\"", 
+                 "]"}]}], "}"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"y", ",", 
+                RowBox[{
+                 RowBox[{"resMDF", "[", "10", "]"}], "[", "\"\<grid\>\"", 
+                 "]"}]}], "}"}]}], "]"}], ",", "1"}], "]"}], "]"}]}], "}"}], ",", 
+       RowBox[{"Frame", "->", "True"}], ",", 
+       RowBox[{"FrameLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<y\>\""}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Malla plana 2D - MDF (Cuadrada 10x10)\>\"", ",", 
+          "Bold"}], "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "320"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"gMalla2DMEF", "=", 
+     RowBox[{"Show", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{
+         RowBox[{"resMEF", "[", "10", "]"}], "[", "\"\<mesh\>\"", "]"}], "[", 
+        
+        RowBox[{"\"\<Wireframe\>\"", "[", 
+         RowBox[{"\"\<MeshElementStyle\>\"", "->", 
+          RowBox[{"Directive", "[", 
+           RowBox[{
+            RowBox[{"FaceForm", "[", "LightBlue", "]"}], ",", 
+            RowBox[{"EdgeForm", "[", 
+             RowBox[{"Darker", "[", "Blue", "]"}], "]"}]}], "]"}]}], "]"}], 
+        "]"}], ",", 
+       RowBox[{"Frame", "->", "True"}], ",", 
+       RowBox[{"FrameLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<y\>\""}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Malla Plana 2D - MEF (Triangular)\>\"", ",", "Bold"}], 
+         "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "320"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Row", "[", 
+      RowBox[{"{", 
+       RowBox[{"gMalla2DMDF", ",", 
+        RowBox[{"Spacer", "[", "25", "]"}], ",", "gMalla2DMEF"}], "}"}], 
+      "]"}], "]"}], ";"}], "\n", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Vista", " ", "3", "D", " ", "de", " ", "las", " ", "mallas", " ", 
+     "proyectadas", " ", "directamente", " ", "sobre", " ", "la", " ", 
+     "superficie"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"datos3DMDF10", "=", 
+     RowBox[{"Flatten", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMDF", "[", "10", "]"}], "[", "\"\<grid\>\"", "]"}], "[", 
+            RowBox[{"[", "i", "]"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMDF", "[", "10", "]"}], "[", "\"\<grid\>\"", "]"}], "[", 
+            RowBox[{"[", "j", "]"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMDF", "[", "10", "]"}], "[", "\"\<Tmat\>\"", "]"}], "[", 
+            RowBox[{"[", 
+             RowBox[{"j", ",", "i"}], "]"}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", "1", ",", "10"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "1", ",", "10"}], "}"}]}], "]"}], ",", "1"}], 
+      "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"gMalla3DMDF", "=", 
+     RowBox[{"ListPlot3D", "[", 
+      RowBox[{"datos3DMDF10", ",", 
+       RowBox[{"ColorFunction", "->", "\"\<TemperatureMap\>\""}], ",", 
+       RowBox[{"Mesh", "->", "All"}], ",", 
+       RowBox[{"MeshStyle", "->", "Black"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<y\>\"", ",", "\"\<T\>\""}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Superficie 3D con malla cuadrada (MDF 10x10)\>\"", ",", 
+          "Bold"}], "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "350"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"gMalla3DMEF", "=", 
+     RowBox[{"Plot3D", "[", 
+      RowBox[{
+       RowBox[{
+        RowBox[{
+         RowBox[{"resMEF", "[", "10", "]"}], "[", "\"\<sol\>\"", "]"}], "[", 
+        RowBox[{"x", ",", "y"}], "]"}], ",", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"x", ",", "y"}], "}"}], "\[Element]", 
+        RowBox[{
+         RowBox[{"resMEF", "[", "10", "]"}], "[", "\"\<mesh\>\"", "]"}]}], ",", 
+       RowBox[{"ColorFunction", "->", "\"\<TemperatureMap\>\""}], ",", 
+       RowBox[{"Mesh", "->", "All"}], ",", 
+       RowBox[{"MeshStyle", "->", "Black"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<y\>\"", ",", "\"\<T\>\""}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Superficie 3D con malla triangular (MEF)\>\"", ",", 
+          "Bold"}], "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "350"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Row", "[", 
+      RowBox[{"{", 
+       RowBox[{"gMalla3DMDF", ",", 
+        RowBox[{"Spacer", "[", "20", "]"}], ",", "gMalla3DMEF"}], "}"}], 
+      "]"}], "]"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{"4.4", " ", 
+     RowBox[{"Intersecci\[OAcute]n", "/", "Superposici\[OAcute]n"}], " ", "3",
+      "D", " ", 
+     RowBox[{"(", 
+      RowBox[{"Exacta", "+", "MDF", "+", "MEF"}], ")"}], " ", "y", " ", 
+     "Mapas", " ", "de", " ", "Error"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Style", "[", 
+      RowBox[{"\"\<\\n5. SUPERPOSICI\[CapitalOAcute]N 3D (EXACTA vs MDF vs \
+MEF) Y MAPAS DE ERROR ABSOLUTO\>\"", ",", "Bold", ",", "14", ",", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"datos3DMDF5", "=", 
+     RowBox[{"Flatten", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMDF", "[", "5", "]"}], "[", "\"\<grid\>\"", "]"}], "[", 
+            RowBox[{"[", "i", "]"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMDF", "[", "5", "]"}], "[", "\"\<grid\>\"", "]"}], "[", 
+            RowBox[{"[", "j", "]"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMDF", "[", "5", "]"}], "[", "\"\<Tmat\>\"", "]"}], "[", 
+            RowBox[{"[", 
+             RowBox[{"j", ",", "i"}], "]"}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", "1", ",", "5"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "1", ",", "5"}], "}"}]}], "]"}], ",", "1"}], 
+      "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"gInterseccion3D", "=", 
+     RowBox[{"Legended", "[", 
+      RowBox[{
+       RowBox[{"Show", "[", 
+        RowBox[{
+         RowBox[{"Plot3D", "[", 
+          RowBox[{
+           RowBox[{"TExacta", "[", 
+            RowBox[{"x", ",", "y"}], "]"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"x", ",", "0", ",", "1"}], "}"}], ",", 
+           RowBox[{"{", 
+            RowBox[{"y", ",", "0", ",", "1"}], "}"}], ",", 
+           RowBox[{"PlotStyle", "->", 
+            RowBox[{"Directive", "[", 
+             RowBox[{
+              RowBox[{"Opacity", "[", "0.55", "]"}], ",", "Cyan"}], "]"}]}], ",", 
+           RowBox[{"Mesh", "->", "None"}], ",", 
+           RowBox[{"PlotRange", "->", "All"}]}], "]"}], ",", 
+         RowBox[{"Plot3D", "[", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMEF", "[", "5", "]"}], "[", "\"\<sol\>\"", "]"}], "[", 
+            RowBox[{"x", ",", "y"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"x", ",", "y"}], "}"}], "\[Element]", 
+            RowBox[{
+             RowBox[{"resMEF", "[", "5", "]"}], "[", "\"\<mesh\>\"", "]"}]}], 
+           ",", 
+           RowBox[{"PlotStyle", "->", 
+            RowBox[{"Directive", "[", 
+             RowBox[{
+              RowBox[{"Opacity", "[", "0.35", "]"}], ",", 
+              RowBox[{"Darker", "[", "Green", "]"}]}], "]"}]}], ",", 
+           RowBox[{"Mesh", "->", "All"}], ",", 
+           RowBox[{"MeshStyle", "->", 
+            RowBox[{"Darker", "[", "Green", "]"}]}]}], "]"}], ",", 
+         RowBox[{"ListPointPlot3D", "[", 
+          RowBox[{"datos3DMDF5", ",", 
+           RowBox[{"PlotStyle", "->", 
+            RowBox[{"Directive", "[", 
+             RowBox[{"Red", ",", 
+              RowBox[{"PointSize", "[", "0.025", "]"}]}], "]"}]}]}], "]"}], ",", 
+         RowBox[{"AxesLabel", "->", 
+          RowBox[{"{", 
+           RowBox[{"\"\<x\>\"", ",", "\"\<y\>\"", ",", "\"\<T(x,y)\>\""}], 
+           "}"}]}], ",", 
+         RowBox[{"PlotLabel", "->", 
+          RowBox[{"Style", "[", 
+           
+           RowBox[{"\"\<Intersecci\[OAcute]n 3D: Exacta (Cian), MEF (Malla \
+verde) y MDF (Nodos rojos, 5x5)\>\"", ",", "Bold"}], "]"}]}], ",", 
+         RowBox[{"ImageSize", "->", "520"}]}], "]"}], ",", 
+       RowBox[{"SwatchLegend", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"Cyan", ",", 
+           RowBox[{"Darker", "[", "Green", "]"}], ",", "Red"}], "}"}], ",", 
+         RowBox[{"{", 
+          
+          RowBox[{"\"\<Superficie exacta\>\"", 
+           ",", "\"\<Superficie MEF (h=0.25)\>\"", 
+           ",", "\"\<Nodos MDF (5x5)\>\""}], "}"}]}], "]"}]}], "]"}]}], ";"}],
+    "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "gInterseccion3D", "]"}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{
+     "Mapas", " ", "3", "D", " ", "de", " ", "Error", " ", "Absoluto"}], "|", 
+     
+     RowBox[{"T_num", "-", "T_exacta"}], "|", 
+     RowBox[{"en", " ", "malla", " ", "20", "x20"}]}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"err3DMDF20", "=", 
+     RowBox[{"Flatten", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMDF", "[", "20", "]"}], "[", "\"\<grid\>\"", "]"}], "[", 
+            RowBox[{"[", "i", "]"}], "]"}], ",", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"resMDF", "[", "20", "]"}], "[", "\"\<grid\>\"", "]"}], "[", 
+            RowBox[{"[", "j", "]"}], "]"}], ",", 
+           RowBox[{"Abs", "[", 
+            RowBox[{
+             RowBox[{
+              RowBox[{
+               RowBox[{"resMDF", "[", "20", "]"}], "[", "\"\<Tmat\>\"", "]"}],
+               "[", 
+              RowBox[{"[", 
+               RowBox[{"j", ",", "i"}], "]"}], "]"}], "-", 
+             RowBox[{"TExacta", "[", 
+              RowBox[{
+               RowBox[{
+                RowBox[{
+                 RowBox[{"resMDF", "[", "20", "]"}], "[", "\"\<grid\>\"", 
+                 "]"}], "[", 
+                RowBox[{"[", "i", "]"}], "]"}], ",", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"resMDF", "[", "20", "]"}], "[", "\"\<grid\>\"", 
+                 "]"}], "[", 
+                RowBox[{"[", "j", "]"}], "]"}]}], "]"}]}], "]"}]}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", "1", ",", "20"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "1", ",", "20"}], "}"}]}], "]"}], ",", "1"}], 
+      "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"gErrMDF", "=", 
+     RowBox[{"ListPlot3D", "[", 
+      RowBox[{"err3DMDF20", ",", 
+       RowBox[{"ColorFunction", "->", "\"\<SunsetColors\>\""}], ",", 
+       RowBox[{"PlotRange", "->", "All"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<y\>\"", ",", "\"\<|Error|\>\""}], 
+         "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Error Absoluto 3D - MDF (20x20)\>\"", ",", "Bold"}], 
+         "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "350"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"gErrMEF", "=", 
+     RowBox[{"Plot3D", "[", 
+      RowBox[{
+       RowBox[{"Abs", "[", 
+        RowBox[{
+         RowBox[{
+          RowBox[{
+           RowBox[{"resMEF", "[", "20", "]"}], "[", "\"\<sol\>\"", "]"}], "[", 
+          RowBox[{"x", ",", "y"}], "]"}], "-", 
+         RowBox[{"TExacta", "[", 
+          RowBox[{"x", ",", "y"}], "]"}]}], "]"}], ",", 
+       RowBox[{
+        RowBox[{"{", 
+         RowBox[{"x", ",", "y"}], "}"}], "\[Element]", 
+        RowBox[{
+         RowBox[{"resMEF", "[", "20", "]"}], "[", "\"\<mesh\>\"", "]"}]}], ",", 
+       RowBox[{"ColorFunction", "->", "\"\<SunsetColors\>\""}], ",", 
+       RowBox[{"PlotRange", "->", "All"}], ",", 
+       RowBox[{"AxesLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<x\>\"", ",", "\"\<y\>\"", ",", "\"\<|Error|\>\""}], 
+         "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Error absoluto 3D - MEF (h = 0.0526)\>\"", ",", 
+          "Bold"}], "]"}]}], ",", 
+       RowBox[{"ImageSize", "->", "350"}]}], "]"}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Row", "[", 
+      RowBox[{"{", 
+       RowBox[{"gErrMDF", ",", 
+        RowBox[{"Spacer", "[", "20", "]"}], ",", "gErrMEF"}], "}"}], "]"}], 
+     "]"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+     RowBox[{"4.5", " ", "Gr\[AAcute]fica", " ", "Log"}], "-", 
+     RowBox[{"Log", " ", "de", " ", "Convergencia"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Style", "[", 
+      RowBox[{"\"\<\\n6. GR\[CapitalAAcute]FICA LOG-LOG DE CONVERGENCIA \
+(ORDEN O(h^2))\>\"", ",", "Bold", ",", "14", ",", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ptsConvMDF", "=", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<h\>\"", "]"}], ",", 
+         RowBox[{
+          RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<EInf\>\"", "]"}]}], 
+        "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"n", ",", "mallasN"}], "}"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ptsConvMEF", "=", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"resMEF", "[", "n", "]"}], "[", "\"\<h\>\"", "]"}], ",", 
+         RowBox[{
+          RowBox[{"resMEF", "[", "n", "]"}], "[", "\"\<EInf\>\"", "]"}]}], 
+        "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"n", ",", "mallasN"}], "}"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"ptsRefO2", "=", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<h\>\"", "]"}], ",", 
+         RowBox[{"0.08", "*", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<h\>\"", "]"}], "^", 
+           "2"}]}]}], "}"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"n", ",", "mallasN"}], "}"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"gLogLog", "=", 
+     RowBox[{"ListLogLogPlot", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"ptsConvMDF", ",", "ptsConvMEF", ",", "ptsRefO2"}], "}"}], ",", 
+       RowBox[{"Joined", "->", "True"}], ",", 
+       RowBox[{"PlotMarkers", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"\"\<\[FilledCircle]\>\"", ",", "10"}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"\"\<\[FilledSquare]\>\"", ",", "10"}], "}"}], ",", 
+          "None"}], "}"}]}], ",", 
+       RowBox[{"PlotStyle", "->", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{"Red", ",", 
+            RowBox[{"Thickness", "[", "0.005", "]"}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"Blue", ",", 
+            RowBox[{"Thickness", "[", "0.005", "]"}]}], "}"}], ",", 
+          RowBox[{"{", 
+           RowBox[{"Gray", ",", "Dashed", ",", 
+            RowBox[{"Thickness", "[", "0.004", "]"}]}], "}"}]}], "}"}]}], ",", 
+       RowBox[{"PlotLegends", "->", 
+        RowBox[{"Placed", "[", 
+         RowBox[{
+          RowBox[{"{", 
+           
+           RowBox[{"\"\<MDF (5 puntos)\>\"", 
+            ",", "\"\<MEF (Tri\[AAcute]ngulos P1)\>\"", 
+            ",", "\"\<Pendiente Te\[OAcute]rica O(h^2)\>\""}], "}"}], ",", 
+          "Right"}], "]"}]}], ",", 
+       RowBox[{"Frame", "->", "True"}], ",", 
+       RowBox[{"FrameLabel", "->", 
+        RowBox[{"{", 
+         RowBox[{"\"\<Tama\[NTilde]o de paso (h)\>\"", ",", 
+          RowBox[{"Subscript", "[", 
+           RowBox[{"E", ",", "\[Infinity]"}], "]"}]}], "}"}]}], ",", 
+       RowBox[{"PlotLabel", "->", 
+        RowBox[{"Style", "[", 
+         RowBox[{"\"\<Convergencia Log-Log: Error M\[AAcute]ximo vs. Paso h\>\
+\"", ",", "Bold", ",", "12"}], "]"}]}], ",", 
+       RowBox[{"GridLines", "->", "Automatic"}], ",", 
+       RowBox[{"ImageSize", "->", "Large"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", "gLogLog", "]"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "5.", " ", "TABLAS", " ", "DE", " ", "RESULTADOS", " ", "CON", " ", 
+     "SUB\[CapitalIAcute]NDICES", " ", "Y", " ", "FORMATO", " ", 
+     "PRESENTABLE"}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "5.1", " ", "Tabla", " ", "Comparativa", " ", "por", " ", "Nodos", " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"9", " ", "Nodos", " ", "Interiores"}], ",", 
+       RowBox[{"Malla", " ", "5", "x5"}]}], ")"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Style", "[", 
+      RowBox[{"\"\<\\n7. TABLA COMPARATIVA POR NODOS INTERIORES (MALLA 5x5, h \
+= 0.25)\>\"", ",", "Bold", ",", "14", ",", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"encabezadoNodos", "=", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Style", "[", 
+        RowBox[{"#", ",", "Bold", ",", "White"}], "]"}], "&"}], "/@", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Nodo (i,j)\>\"", ",", 
+        RowBox[{"Row", "[", 
+         RowBox[{"{", 
+          RowBox[{"\"\<(\>\"", ",", 
+           RowBox[{"Subscript", "[", 
+            RowBox[{"x", ",", "i"}], "]"}], ",", "\"\<, \>\"", ",", 
+           RowBox[{"Subscript", "[", 
+            RowBox[{"y", ",", "j"}], "]"}], ",", "\"\<)\>\""}], "}"}], "]"}], 
+        ",", 
+        RowBox[{"Subscript", "[", 
+         RowBox[{"T", ",", "\"\<Exacta\>\""}], "]"}], ",", 
+        RowBox[{"Subscript", "[", 
+         RowBox[{"T", ",", "\"\<NDSolve\>\""}], "]"}], ",", 
+        RowBox[{"Subscript", "[", 
+         RowBox[{"T", ",", "\"\<MDF\>\""}], "]"}], ",", 
+        RowBox[{"Subscript", "[", 
+         RowBox[{"T", ",", "\"\<MEF\>\""}], "]"}], ",", "\"\<Error MDF\>\"", 
+        ",", "\"\<Error MEF\>\""}], "}"}]}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"filasNodos", "=", 
+     RowBox[{"Flatten", "[", 
+      RowBox[{
+       RowBox[{"Table", "[", 
+        RowBox[{
+         RowBox[{"Module", "[", 
+          RowBox[{
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"xA", "=", 
+              RowBox[{"i", "*", "0.25"}]}], ",", 
+             RowBox[{"yA", "=", 
+              RowBox[{"j", "*", "0.25"}]}], ",", "tEx", ",", "tND", ",", 
+             "tMDF", ",", "tMEF"}], "}"}], ",", 
+           RowBox[{
+            RowBox[{"tEx", "=", 
+             RowBox[{"TExacta", "[", 
+              RowBox[{"xA", ",", "yA"}], "]"}]}], ";", "\[IndentingNewLine]", 
+            
+            RowBox[{"tND", "=", 
+             RowBox[{"solND", "[", 
+              RowBox[{"xA", ",", "yA"}], "]"}]}], ";", "\[IndentingNewLine]", 
+            
+            RowBox[{"tMDF", "=", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"resMDF", "[", "5", "]"}], "[", "\"\<Tmat\>\"", "]"}], 
+              "[", 
+              RowBox[{"[", 
+               RowBox[{
+                RowBox[{"j", "+", "1"}], ",", 
+                RowBox[{"i", "+", "1"}]}], "]"}], "]"}]}], ";", 
+            "\[IndentingNewLine]", 
+            RowBox[{"tMEF", "=", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"resMEF", "[", "5", "]"}], "[", "\"\<sol\>\"", "]"}], "[", 
+              RowBox[{"xA", ",", "yA"}], "]"}]}], ";", "\[IndentingNewLine]", 
+            
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"StringForm", "[", 
+               RowBox[{"\"\<(``, ``)\>\"", ",", "i", ",", "j"}], "]"}], ",", 
+              RowBox[{"StringForm", "[", 
+               RowBox[{"\"\<(``, ``)\>\"", ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"xA", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "2"}], "}"}]}], "]"}], ",", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"yA", ",", 
+                  RowBox[{"{", 
+                   RowBox[{"3", ",", "2"}], "}"}]}], "]"}]}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{"tEx", ",", 
+                RowBox[{"{", 
+                 RowBox[{"7", ",", "6"}], "}"}]}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{"tND", ",", 
+                RowBox[{"{", 
+                 RowBox[{"7", ",", "6"}], "}"}]}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{"tMDF", ",", 
+                RowBox[{"{", 
+                 RowBox[{"7", ",", "6"}], "}"}]}], "]"}], ",", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{"tMEF", ",", 
+                RowBox[{"{", 
+                 RowBox[{"7", ",", "6"}], "}"}]}], "]"}], ",", 
+              RowBox[{"ScientificForm", "[", 
+               RowBox[{
+                RowBox[{"Abs", "[", 
+                 RowBox[{"tMDF", "-", "tEx"}], "]"}], ",", "3"}], "]"}], ",", 
+              
+              RowBox[{"ScientificForm", "[", 
+               RowBox[{
+                RowBox[{"Abs", "[", 
+                 RowBox[{"tMEF", "-", "tEx"}], "]"}], ",", "3"}], "]"}]}], 
+             "}"}]}]}], "]"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", "1", ",", "3"}], "}"}], ",", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", "1", ",", "3"}], "}"}]}], "]"}], ",", "1"}], 
+      "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Grid", "[", 
+      RowBox[{
+       RowBox[{"Prepend", "[", 
+        RowBox[{"filasNodos", ",", "encabezadoNodos"}], "]"}], ",", 
+       RowBox[{"Frame", "->", "All"}], ",", 
+       RowBox[{"FrameStyle", "->", 
+        RowBox[{"GrayLevel", "[", "0.7", "]"}]}], ",", 
+       RowBox[{"Background", "->", 
+        RowBox[{"{", 
+         RowBox[{"None", ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"Darker", "[", 
+             RowBox[{"Blue", ",", "0.3"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"White", ",", 
+              RowBox[{"RGBColor", "[", 
+               RowBox[{"0.94", ",", "0.96", ",", "1.0"}], "]"}]}], "}"}]}], 
+           "}"}]}], "}"}]}], ",", 
+       RowBox[{"Alignment", "->", "Center"}], ",", 
+       RowBox[{"Spacings", "->", 
+        RowBox[{"{", 
+         RowBox[{"1.2", ",", "0.7"}], "}"}]}]}], "]"}], "]"}], ";"}], 
+   "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "5.2", " ", "Tabla", " ", "de", " ", "Convergencia", " ", "y", " ", 
+     "Precisi\[OAcute]n", " ", "MDF", " ", "y", " ", "MEF"}], "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Style", "[", 
+      RowBox[{"\"\<\\n8. TABLA DE CONVERGENCIA Y PRECISI\[CapitalOAcute]N \
+(MDF vs. MEF)\>\"", ",", "Bold", ",", "14", ",", 
+       RowBox[{"Darker", "[", "Blue", "]"}]}], "]"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"encabezadoConv", "=", 
+     RowBox[{
+      RowBox[{
+       RowBox[{"Style", "[", 
+        RowBox[{"#", ",", "Bold", ",", "White"}], "]"}], "&"}], "/@", 
+      RowBox[{"{", 
+       RowBox[{"\"\<Malla (N\[Times]N)\>\"", ",", "\"\<Paso h\>\"", ",", 
+        RowBox[{"Row", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Subscript", "[", 
+            RowBox[{"E", ",", "\[Infinity]"}], "]"}], ",", "\"\< (MDF)\>\""}],
+           "}"}], "]"}], ",", 
+        RowBox[{"Row", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Subscript", "[", 
+            RowBox[{"E", ",", "2"}], "]"}], ",", "\"\< (MDF)\>\""}], "}"}], 
+         "]"}], ",", 
+        RowBox[{"Subscript", "[", 
+         RowBox[{"p", ",", "\"\<MDF\>\""}], "]"}], ",", 
+        RowBox[{"Row", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Subscript", "[", 
+            RowBox[{"E", ",", "\[Infinity]"}], "]"}], ",", "\"\< (MEF)\>\""}],
+           "}"}], "]"}], ",", 
+        RowBox[{"Row", "[", 
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"Subscript", "[", 
+            RowBox[{"E", ",", "2"}], "]"}], ",", "\"\< (MEF)\>\""}], "}"}], 
+         "]"}], ",", 
+        RowBox[{"Subscript", "[", 
+         RowBox[{"p", ",", "\"\<MEF\>\""}], "]"}]}], "}"}]}]}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"filasConv", "=", 
+     RowBox[{"Table", "[", 
+      RowBox[{
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"n", "=", 
+            RowBox[{"mallasN", "[", 
+             RowBox[{"[", "k", "]"}], "]"}]}], ",", "nPrev", ",", 
+           RowBox[{"pMDF", "=", "\"\<\[LongDash]\>\""}], ",", 
+           RowBox[{"pMEF", "=", "\"\<\[LongDash]\>\""}]}], "}"}], ",", 
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"k", ">", "1"}], ",", 
+            RowBox[{
+             RowBox[{"nPrev", "=", 
+              RowBox[{"mallasN", "[", 
+               RowBox[{"[", 
+                RowBox[{"k", "-", "1"}], "]"}], "]"}]}], ";", 
+             "\[IndentingNewLine]", 
+             RowBox[{"pMDF", "=", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"Log", "[", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"resMDF", "[", "nPrev", "]"}], "[", "\"\<EInf\>\"",
+                     "]"}], "/", 
+                   RowBox[{
+                    RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<EInf\>\"", 
+                    "]"}]}], "]"}], "/", 
+                 RowBox[{"Log", "[", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"resMDF", "[", "nPrev", "]"}], "[", "\"\<h\>\"", 
+                    "]"}], "/", 
+                   RowBox[{
+                    RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<h\>\"", 
+                    "]"}]}], "]"}]}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"4", ",", "2"}], "}"}]}], "]"}]}], ";", 
+             "\[IndentingNewLine]", 
+             RowBox[{"pMEF", "=", 
+              RowBox[{"NumberForm", "[", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"Log", "[", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"resMEF", "[", "nPrev", "]"}], "[", "\"\<EInf\>\"",
+                     "]"}], "/", 
+                   RowBox[{
+                    RowBox[{"resMEF", "[", "n", "]"}], "[", "\"\<EInf\>\"", 
+                    "]"}]}], "]"}], "/", 
+                 RowBox[{"Log", "[", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"resMEF", "[", "nPrev", "]"}], "[", "\"\<h\>\"", 
+                    "]"}], "/", 
+                   RowBox[{
+                    RowBox[{"resMEF", "[", "n", "]"}], "[", "\"\<h\>\"", 
+                    "]"}]}], "]"}]}], ",", 
+                RowBox[{"{", 
+                 RowBox[{"4", ",", "2"}], "}"}]}], "]"}]}], ";"}]}], "]"}], ";",
+           "\[IndentingNewLine]", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"StringForm", "[", 
+             RowBox[{"\"\<`` \[Times] ``\>\"", ",", "n", ",", "n"}], "]"}], ",", 
+            RowBox[{"NumberForm", "[", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<h\>\"", "]"}], ",", 
+              RowBox[{"{", 
+               RowBox[{"5", ",", "4"}], "}"}]}], "]"}], ",", 
+            RowBox[{"ScientificForm", "[", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<EInf\>\"", "]"}], 
+              ",", "3"}], "]"}], ",", 
+            RowBox[{"ScientificForm", "[", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"resMDF", "[", "n", "]"}], "[", "\"\<E2\>\"", "]"}], ",",
+               "3"}], "]"}], ",", "pMDF", ",", 
+            RowBox[{"ScientificForm", "[", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"resMEF", "[", "n", "]"}], "[", "\"\<EInf\>\"", "]"}], 
+              ",", "3"}], "]"}], ",", 
+            RowBox[{"ScientificForm", "[", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"resMEF", "[", "n", "]"}], "[", "\"\<E2\>\"", "]"}], ",",
+               "3"}], "]"}], ",", "pMEF"}], "}"}]}]}], "]"}], ",", 
+       RowBox[{"{", 
+        RowBox[{"k", ",", "1", ",", 
+         RowBox[{"Length", "[", "mallasN", "]"}]}], "}"}]}], "]"}]}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Print", "[", 
+     RowBox[{"Grid", "[", 
+      RowBox[{
+       RowBox[{"Prepend", "[", 
+        RowBox[{"filasConv", ",", "encabezadoConv"}], "]"}], ",", 
+       RowBox[{"Frame", "->", "All"}], ",", 
+       RowBox[{"FrameStyle", "->", 
+        RowBox[{"GrayLevel", "[", "0.7", "]"}]}], ",", 
+       RowBox[{"Background", "->", 
+        RowBox[{"{", 
+         RowBox[{"None", ",", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"Darker", "[", 
+             RowBox[{"Green", ",", "0.45"}], "]"}], ",", 
+            RowBox[{"{", 
+             RowBox[{"White", ",", 
+              RowBox[{"RGBColor", "[", 
+               RowBox[{"0.94", ",", "0.99", ",", "0.95"}], "]"}]}], "}"}]}], 
+           "}"}]}], "}"}]}], ",", 
+       RowBox[{"Alignment", "->", "Center"}], ",", 
+       RowBox[{"Spacings", "->", 
+        RowBox[{"{", 
+         RowBox[{"1.2", ",", "0.7"}], "}"}]}]}], "]"}], "]"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Definir", " ", "la", " ", "carpeta", " ", "del", " ", "cuaderno", " ", 
+     "actual", " ", "como", " ", "destino"}], "*)"}], 
+   RowBox[{
+    RowBox[{"ruta", "=", 
+     RowBox[{"NotebookDirectory", "[", "]"}]}], ";"}], "\[IndentingNewLine]", 
+   
+   RowBox[{"(*", 
+    RowBox[{
+    "Exportar", " ", "gr\[AAcute]ficas", " ", "2", "D", " ", "en", " ", 
+     "formato", " ", "PDF", " ", 
+     RowBox[{"(", 
+      RowBox[{"vectorial", ",", 
+       RowBox[{"calidad", " ", "perfecta"}]}], ")"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{"ruta", "<>", "\"\<01_Perfil_1D.pdf\>\""}], ",", "graf1D"}], 
+     "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{"ruta", "<>", "\"\<02_Contorno_Isotermas.pdf\>\""}], ",", 
+      "gContorno"}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{"ruta", "<>", "\"\<03_Mallas_2D.pdf\>\""}], ",", 
+      RowBox[{"Row", "[", 
+       RowBox[{"{", 
+        RowBox[{"gMalla2DMDF", ",", 
+         RowBox[{"Spacer", "[", "25", "]"}], ",", "gMalla2DMEF"}], "}"}], 
+       "]"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{"ruta", "<>", "\"\<04_Convergencia_LogLog.pdf\>\""}], ",", 
+      "gLogLog"}], "]"}], ";"}], "\[IndentingNewLine]", 
+   RowBox[{"(*", 
+    RowBox[{
+    "Exportar", " ", "gr\[AAcute]ficas", " ", "3", "D", " ", "en", " ", 
+     "formato", " ", "PNG", " ", "de", " ", "alta", " ", "resoluci\[OAcute]n",
+      " ", 
+     RowBox[{"(", 
+      RowBox[{"300", " ", "DPI"}], ")"}]}], "*)"}], "\[IndentingNewLine]", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{"ruta", "<>", "\"\<05_Superficie_3D_Exacta.png\>\""}], ",", 
+      "g3DExacta", ",", 
+      RowBox[{"ImageResolution", "->", "300"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{"ruta", "<>", "\"\<06_Mallas_3D.png\>\""}], ",", 
+      RowBox[{"Row", "[", 
+       RowBox[{"{", 
+        RowBox[{"gMalla3DMDF", ",", 
+         RowBox[{"Spacer", "[", "20", "]"}], ",", "gMalla3DMEF"}], "}"}], 
+       "]"}], ",", 
+      RowBox[{"ImageResolution", "->", "300"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{"ruta", "<>", "\"\<07_Interseccion_3D.png\>\""}], ",", 
+      "gInterseccion3D", ",", 
+      RowBox[{"ImageResolution", "->", "300"}]}], "]"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"Export", "[", 
+     RowBox[{
+      RowBox[{"ruta", "<>", "\"\<08_Errores_3D.png\>\""}], ",", 
+      RowBox[{"Row", "[", 
+       RowBox[{"{", 
+        RowBox[{"gErrMDF", ",", 
+         RowBox[{"Spacer", "[", "20", "]"}], ",", "gErrMEF"}], "}"}], "]"}], ",", 
+      RowBox[{"ImageResolution", "->", "300"}]}], "]"}], ";"}]}]}]], "Input",
+ CellChangeTimes->{{4.004739840857314*^9, 4.004739840857395*^9}, {
+  4.00474023205556*^9, 4.004740233906741*^9}, {4.004740534833449*^9, 
+  4.0047405538906517`*^9}, {4.004740678313136*^9, 4.00474085828868*^9}, {
+  4.004741108899228*^9, 4.004741132196039*^9}, {4.00474158619415*^9, 
+  4.0047415973016653`*^9}, {4.004825049556335*^9, 4.0048251435436773`*^9}, {
+  4.004825473027256*^9, 4.004825473730661*^9}, {4.004825789553507*^9, 
+  4.004825790788344*^9}},
+ CellLabel->
+  "In[399]:=",ExpressionUUID->"9ec6929d-d55c-4987-a0ce-c035cb9db4da"]
+},
+WindowSize->{Full, Full},
+WindowMargins->{{324, Automatic}, {41, Automatic}},
+LightDark->"Light",
+PrintingCopies->1,
+PrintingPageRange->{1, Automatic},
+FrontEndVersion->"15.0 for Mac OS X ARM (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"daf8ceb2-63d4-448b-bd04-cccb8407f9d2"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[554, 20, 63584, 1623, 3208, "Input",ExpressionUUID->"9ec6929d-d55c-4987-a0ce-c035cb9db4da"]
+}
+]
+*)
+
